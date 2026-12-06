@@ -233,11 +233,22 @@ video.hero-video.is-waiting { visibility: hidden; }
 .js .chapter-head > *:nth-child(3) { transition-delay: .16s; }
 .js .in .chapter-head > *, .js .closing.in h2 { opacity: 1; transform: none; }
 
+/* Chapter content fades in on scroll; the direction is set per chapter in script.js.
+   clip (not hidden) stops the side slides from adding a sideways scroll without breaking sticky. */
+main { overflow-x: clip; }
+.fx { opacity: 0; transition: opacity .8s var(--ease), transform 1s var(--ease); transition-delay: var(--fd, 0ms); }
+.fx-up { transform: translateY(32px); }
+.fx-left { transform: translateX(-48px); }
+.fx-right { transform: translateX(48px); }
+.fx-zoom { transform: scale(.9); transform-origin: left bottom; }
+.fx.fx-in { opacity: 1; transform: none; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js .chapter-head > *, .js .closing h2 { opacity: 1; transform: none; transition: none; }
   .js .scene { opacity: 1; transition: none; }
   .js .hero .fade-l { opacity: 1; transform: none; transition: none; }
+  .fx { opacity: 1; transform: none; transition: none; }
   .pub-extra:not([hidden]) { animation: none; }
   .skip-link, .btn, .nav-toggle span, .chapter-now, .journey li::after { transition: none; }
 }

@@ -77,6 +77,33 @@ if ("IntersectionObserver" in window) {
     entries.forEach((e) => e.target.classList.toggle("is-active", e.isIntersecting));
   }, { rootMargin: "-40% 0px -40% 0px" });
   scenes.forEach((s) => focus.observe(s));
+
+  // Each chapter's content fades in as it scrolls into view, with its own direction:
+  // the work rises and its expertise slides from the right, the pilot figures grow,
+  // the journey steps in from the timeline side, credentials meet from both sides,
+  // and publications and the closing rise. Items arriving together are staggered.
+  const fades = [
+    ["#about .prose p", "up"],
+    ["#expertise .areas-title, #expertise dl > div", "right"],
+    ["#ai .pilot-stage .intro", "up"],
+    ["#ai .figures > div", "zoom"],
+    ["#journey > li", "left"],
+    ["#credentials .two-col > div:first-child > *", "left"],
+    ["#credentials .two-col > div:last-child > *", "right"],
+    ["#pubList, #research .pubs-actions", "up"],
+    ["#contact .intro, #contact .actions, #contact .location", "up"],
+  ];
+  const fadeIn = new IntersectionObserver((entries) => {
+    entries.filter((e) => e.isIntersecting).forEach((e, i) => {
+      e.target.style.setProperty("--fd", `${Math.min(i, 6) * 90}ms`);
+      e.target.classList.add("fx-in");
+      fadeIn.unobserve(e.target);
+    });
+  }, { rootMargin: "0px 0px -10% 0px" });
+  fades.forEach(([sel, dir]) => document.querySelectorAll(sel).forEach((el) => {
+    el.classList.add("fx", `fx-${dir}`);
+    fadeIn.observe(el);
+  }));
 } else {
   chapters.forEach((c) => c.classList.add("in"));
 }
