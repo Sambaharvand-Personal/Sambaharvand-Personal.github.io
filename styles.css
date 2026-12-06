@@ -118,6 +118,8 @@ main:focus { outline: none; }
 .hero-video::-webkit-media-controls,
 .hero-video::-webkit-media-controls-overlay-play-button,
 .hero-video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
+/* When a phone refuses autoplay, hide the video (and Safari's play icon with it) and show the still underneath. */
+video.hero-video.is-waiting { visibility: hidden; }
 
 /* Chapters */
 .chapter { padding: clamp(96px, 13vw, 176px) 0; }

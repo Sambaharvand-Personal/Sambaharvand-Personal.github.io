@@ -177,10 +177,16 @@ if (pubList) {
 // Reduced-motion users see the finished portrait straight away.
 const video = document.getElementById("heroVideo");
 if (video) {
+  // The still image behind the video shows the same first frame. The video stays hidden
+  // until it is actually playing, so a phone that blocks autoplay never shows its play icon.
+  const still = document.getElementById("heroStill");
+  video.classList.add("is-waiting");
+  video.addEventListener("playing", () => video.classList.remove("is-waiting"));
   if (reduceMotion) {
     video.removeAttribute("autoplay");
     video.pause();
     video.poster = video.dataset.final;
+    if (still) still.src = video.dataset.final;
   } else {
     // The animation runs 8 seconds, so offer a way to stop it (WCAG 2.2.2).
     const pause = document.getElementById("heroPause");
@@ -191,7 +197,7 @@ if (video) {
     const startOnGesture = () => {
       gestures.forEach((g) => document.removeEventListener(g, startOnGesture, true));
       const retry = video.play();
-      if (retry && retry.then) retry.then(showPause).catch(() => { video.poster = video.dataset.final; });
+      if (retry && retry.then) retry.then(showPause).catch(() => { if (still) still.src = video.dataset.final; });
     };
     const p = video.play();
     if (p && p.then) p.then(showPause).catch(() => {
