@@ -1,0 +1,7 @@
+# Local tooling
+.claude/
+
+# Production assets not used by the live site
+assets/storyboard/
+assets/video/hero-portrait.mp4
+assets/img/portrait.webp
