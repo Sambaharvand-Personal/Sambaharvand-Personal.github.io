@@ -1,11 +1,8 @@
 // Footer year
 document.getElementById("year").textContent = new Date().getFullYear();
 
-// Nav background on scroll
+document.documentElement.classList.add("js");
 const nav = document.getElementById("nav");
-const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 20);
-onScroll();
-window.addEventListener("scroll", onScroll, { passive: true });
 
 // Mobile menu
 const toggle = document.getElementById("navToggle");
@@ -20,6 +17,73 @@ toggle.addEventListener("click", () => setMenu(!links.classList.contains("open")
 links.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Scroll-linked story chrome: nav turns solid after the opening scene, the progress
+// bar tracks the whole page, and the journey line fills as you travel through it.
+const progressBar = document.getElementById("progressBar");
+const journey = document.getElementById("journey");
+const journeyItems = journey ? [...journey.children] : [];
+let ticking = false;
+const onScroll = () => {
+  ticking = false;
+  const y = window.scrollY;
+  const vh = window.innerHeight;
+  nav.classList.toggle("scrolled", y > vh * 0.55);
+  const max = document.documentElement.scrollHeight - vh;
+  progressBar.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
+  if (journey) {
+    const r = journey.getBoundingClientRect();
+    const p = Math.min(Math.max((vh * 0.6 - r.top) / r.height, 0), 1);
+    journey.style.setProperty("--p", p.toFixed(3));
+    const line = r.top + p * r.height;
+    const tops = journeyItems.map((li) => li.getBoundingClientRect().top); // read all, then write
+    journeyItems.forEach((li, i) => li.classList.toggle("reached", tops[i] + 8 <= line));
+  }
+};
+const requestScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
+onScroll();
+window.addEventListener("scroll", requestScroll, { passive: true });
+window.addEventListener("resize", requestScroll);
+
+// Chapter tracker in the nav, plus one reveal per chapter opener.
+const chapterNow = document.getElementById("chapterNow");
+const chapters = [...document.querySelectorAll("[data-chapter]")];
+const navAnchors = [...links.querySelectorAll("a")];
+if ("IntersectionObserver" in window) {
+  const reveal = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); reveal.unobserve(e.target); } });
+  }, { rootMargin: "0px 0px -15% 0px" });
+  chapters.forEach((c) => reveal.observe(c));
+
+  const track = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const i = chapters.indexOf(e.target);
+      const numbered = chapters.filter((c) => c.matches(".chapter"));
+      const n = numbered.indexOf(e.target);
+      chapterNow.innerHTML = n >= 0
+        ? `<b>${n + 1}/${numbered.length}</b>${e.target.dataset.chapter}`
+        : e.target.dataset.chapter;
+      chapterNow.classList.add("on");
+      navAnchors.forEach((a) => a.toggleAttribute("aria-current", a.getAttribute("href") === `#${chapters[i].id}`));
+      navAnchors.forEach((a) => { if (a.hasAttribute("aria-current")) a.setAttribute("aria-current", "true"); });
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  chapters.forEach((c) => track.observe(c));
+
+  // Chapter 2: the scene in the middle of the screen is the one in focus.
+  const scenes = document.querySelectorAll(".scene");
+  const focus = new IntersectionObserver((entries) => {
+    entries.forEach((e) => e.target.classList.toggle("is-active", e.isIntersecting));
+  }, { rootMargin: "-40% 0px -40% 0px" });
+  scenes.forEach((s) => focus.observe(s));
+} else {
+  chapters.forEach((c) => c.classList.add("in"));
+}
+// The hero scroll position hides the tracker again.
+window.addEventListener("scroll", () => {
+  if (window.scrollY < window.innerHeight * 0.55) chapterNow.classList.remove("on");
+}, { passive: true });
 
 // Publications from Google Scholar (assets/data/publications.json, refreshed monthly).
 // Shows the newest 5; "See all" expands the rest. If the file can't load, the
