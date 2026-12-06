@@ -102,7 +102,13 @@ main:focus { outline: none; }
 }
 .hero-copy { position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(56px, 9vh, 96px); max-width: 860px; }
 .hero h1 { font-size: clamp(3rem, 8.2vw, 7.6rem); line-height: .87; letter-spacing: -.045em; margin-bottom: 1.6rem; }
-.hero h1 span { display: block; color: var(--blue); }
+.hero h1 span { display: block; }
+.hero h1 .h1-next { color: var(--blue); }
+/* Hero text slides in from the left the moment the portrait animation starts. */
+.js .hero .fade-l { opacity: 0; transform: translateX(-56px); }
+.js .hero.text-in .fade-l { opacity: 1; transform: none; transition: opacity 1s ease, transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+.js .hero.text-in .h1-next { transition-delay: .2s; }
+.js .hero.text-in .lead { transition-delay: .45s; }
 .lead { font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.55; color: var(--soft); max-width: 32em; margin: 0; }
 .hero-note { position: absolute; right: var(--pad); bottom: clamp(56px, 9vh, 96px); margin: 0; text-align: right; font-size: .92rem; color: var(--muted); }
 .hero-note strong { display: block; color: var(--text); font-weight: 600; }
@@ -231,6 +237,7 @@ video.hero-video.is-waiting { visibility: hidden; }
   html { scroll-behavior: auto; }
   .js .chapter-head > *, .js .closing h2 { opacity: 1; transform: none; transition: none; }
   .js .scene { opacity: 1; transition: none; }
+  .js .hero .fade-l { opacity: 1; transform: none; transition: none; }
   .pub-extra:not([hidden]) { animation: none; }
   .skip-link, .btn, .nav-toggle span, .chapter-now, .journey li::after { transition: none; }
 }

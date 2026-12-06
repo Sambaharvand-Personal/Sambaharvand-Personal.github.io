@@ -180,8 +180,13 @@ if (video) {
   // The still image behind the video shows the same first frame. The video stays hidden
   // until it is actually playing, so a phone that blocks autoplay never shows its play icon.
   const still = document.getElementById("heroStill");
+  // The headline and intro slide in from the left as the animation starts. If the video
+  // can't start (battery saver) or is slow to load, the text comes in anyway after 1.2 s.
+  const hero = video.closest(".hero");
+  const textIn = () => { if (hero) hero.classList.add("text-in"); };
+  const textTimer = setTimeout(textIn, 1200);
   video.classList.add("is-waiting");
-  video.addEventListener("playing", () => video.classList.remove("is-waiting"));
+  video.addEventListener("playing", () => { video.classList.remove("is-waiting"); clearTimeout(textTimer); textIn(); });
   if (reduceMotion) {
     video.removeAttribute("autoplay");
     video.pause();
