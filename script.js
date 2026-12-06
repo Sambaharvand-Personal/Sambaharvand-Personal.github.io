@@ -41,7 +41,7 @@ const onScroll = () => {
   }
 };
 const requestScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
-onScroll();
+requestScroll();
 window.addEventListener("scroll", requestScroll, { passive: true });
 window.addEventListener("resize", requestScroll);
 
@@ -182,7 +182,16 @@ if (video) {
     video.pause();
     video.poster = video.dataset.final;
   } else {
+    // The animation runs 8 seconds, so offer a way to stop it (WCAG 2.2.2).
+    const pause = document.getElementById("heroPause");
     const p = video.play();
-    if (p && p.catch) p.catch(() => { video.poster = video.dataset.final; });
+    if (p && p.then) p.then(() => { if (pause) pause.hidden = false; }).catch(() => { video.poster = video.dataset.final; });
+    if (pause) {
+      pause.addEventListener("click", () => {
+        if (video.paused) { video.play(); pause.textContent = "Pause animation"; }
+        else { video.pause(); pause.textContent = "Play animation"; }
+      });
+      video.addEventListener("ended", () => { pause.hidden = true; });
+    }
   }
 }
