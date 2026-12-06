@@ -114,6 +114,10 @@ main:focus { outline: none; }
 }
 .hero-pause:hover { color: var(--text); border-color: var(--text); }
 .hero-pause[hidden] { display: none; }
+/* Never show the phone's built-in play icon over the hero; the script starts the video itself. */
+.hero-video::-webkit-media-controls,
+.hero-video::-webkit-media-controls-overlay-play-button,
+.hero-video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
 
 /* Chapters */
 .chapter { padding: clamp(96px, 13vw, 176px) 0; }

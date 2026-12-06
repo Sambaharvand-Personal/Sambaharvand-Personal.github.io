@@ -184,8 +184,19 @@ if (video) {
   } else {
     // The animation runs 8 seconds, so offer a way to stop it (WCAG 2.2.2).
     const pause = document.getElementById("heroPause");
+    const showPause = () => { if (pause && !video.ended) pause.hidden = false; };
+    // Phones in battery-saver mode (iPhone Low Power Mode, Android Data Saver) refuse
+    // autoplay. The first tap or key press counts as permission, so start it then.
+    const gestures = ["touchend", "pointerup", "click", "keydown"];
+    const startOnGesture = () => {
+      gestures.forEach((g) => document.removeEventListener(g, startOnGesture, true));
+      const retry = video.play();
+      if (retry && retry.then) retry.then(showPause).catch(() => { video.poster = video.dataset.final; });
+    };
     const p = video.play();
-    if (p && p.then) p.then(() => { if (pause) pause.hidden = false; }).catch(() => { video.poster = video.dataset.final; });
+    if (p && p.then) p.then(showPause).catch(() => {
+      gestures.forEach((g) => document.addEventListener(g, startOnGesture, { capture: true, passive: true }));
+    });
     if (pause) {
       pause.addEventListener("click", () => {
         if (video.paused) { video.play(); pause.textContent = "Pause animation"; }
