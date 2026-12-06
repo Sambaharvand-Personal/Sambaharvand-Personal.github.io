@@ -33,8 +33,19 @@ try {
 
     git add assets/data/publications.json
     git commit --quiet -m "Update publications from Google Scholar" 2>&1 | ForEach-Object { Write-Log "git: $_" }
+
+    # Always push as the personal GitHub account, even if gh's active account is another one.
+    # The token is passed to git through environment config, never on the command line or in the log.
+    $token = (gh auth token --user Sambaharvand-Personal 2>$null)
+    if (-not $token) { throw "Not signed in to GitHub as Sambaharvand-Personal (run: gh auth login)" }
+    $basic = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$token"))
+    $env:GIT_CONFIG_COUNT = "1"
+    $env:GIT_CONFIG_KEY_0 = "http.https://github.com/.extraheader"
+    $env:GIT_CONFIG_VALUE_0 = "AUTHORIZATION: basic $basic"
     git push --quiet 2>&1 | ForEach-Object { Write-Log "git: $_" }
-    if ($LASTEXITCODE -ne 0) { throw "git push failed" }
+    $pushCode = $LASTEXITCODE
+    Remove-Item Env:GIT_CONFIG_COUNT, Env:GIT_CONFIG_KEY_0, Env:GIT_CONFIG_VALUE_0
+    if ($pushCode -ne 0) { throw "git push failed" }
     Write-Log "Pushed updated publications. Done."
 }
 catch {
