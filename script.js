@@ -14,71 +14,12 @@ const setMenu = (open) => {
   links.classList.toggle("open", open);
   nav.classList.toggle("menu-open", open);
   toggle.setAttribute("aria-expanded", String(open));
+  toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
 };
 toggle.addEventListener("click", () => setMenu(!links.classList.contains("open")));
 links.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
 
-// Reveal on scroll
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const revealEls = document.querySelectorAll(".reveal");
-if ("IntersectionObserver" in window && !reduceMotion) {
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add("in");
-          io.unobserve(e.target);
-        }
-      });
-    },
-    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-  );
-  revealEls.forEach((el, i) => {
-    el.style.transitionDelay = `${(i % 4) * 80}ms`;
-    io.observe(el);
-  });
-} else {
-  revealEls.forEach((el) => el.classList.add("in"));
-}
-
-// Animated counters
-const counters = document.querySelectorAll(".stat-num");
-const formatNum = (n) => n.toLocaleString("en-US");
-const runCounter = (el) => {
-  el.dataset.done = "1";
-  const target = Number(el.dataset.count);
-  const prefix = el.dataset.prefix || "";
-  const suffix = el.dataset.suffix || "";
-  if (reduceMotion) {
-    el.textContent = prefix + formatNum(target) + suffix;
-    return;
-  }
-  const duration = 1600;
-  const start = performance.now();
-  const step = (now) => {
-    const t = Math.min((now - start) / duration, 1);
-    const eased = 1 - Math.pow(1 - t, 3);
-    el.textContent = prefix + formatNum(Math.round(target * eased)) + suffix;
-    if (t < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-};
-if ("IntersectionObserver" in window) {
-  const co = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          runCounter(e.target);
-          co.unobserve(e.target);
-        }
-      });
-    },
-    { threshold: 0.6 }
-  );
-  counters.forEach((c) => co.observe(c));
-} else {
-  counters.forEach(runCounter);
-}
 
 // Publications from Google Scholar (assets/data/publications.json, refreshed monthly).
 // Shows the newest 5; "See all" expands the rest. If the file can't load, the
@@ -96,6 +37,9 @@ const pubEl = (p, hidden) => {
   year.className = "pub-year";
   year.textContent = p.year || "";
 
+  const body = document.createElement("div");
+  body.className = "pub-body";
+
   const h3 = document.createElement("h3");
   h3.dir = "auto";
   const link = document.createElement("a");
@@ -105,23 +49,23 @@ const pubEl = (p, hidden) => {
   link.textContent = p.title;
   h3.appendChild(link);
 
-  const meta = document.createElement("p");
-  meta.dir = "auto";
-  meta.textContent = [p.authors, p.venue].filter(Boolean).join(" · ");
-
-  art.append(year, h3, meta);
+  body.appendChild(h3);
+  for (const [cls, text] of [["pub-authors", p.authors], ["pub-venue", p.venue]]) {
+    if (!text) continue;
+    const line = document.createElement("p");
+    line.className = cls;
+    line.dir = "auto";
+    line.textContent = text;
+    body.appendChild(line);
+  }
   if (p.citations > 0) {
     const c = document.createElement("span");
     c.className = "pub-cites";
     c.textContent = `Cited by ${p.citations}`;
-    art.appendChild(c);
+    body.appendChild(c);
   }
+  art.append(year, body);
   return art;
-};
-
-const setStat = (el, value) => {
-  el.dataset.count = value;
-  if (el.dataset.done) el.textContent = Number(value).toLocaleString("en-US");
 };
 
 if (pubList) {
@@ -138,13 +82,11 @@ if (pubList) {
         const v = stats[el.dataset.stat];
         if (v != null) el.textContent = Number(v).toLocaleString("en-US");
       });
-      const statCitations = document.getElementById("statCitations");
-      if (statCitations && data.stats) setStat(statCitations, data.stats.citations);
 
       const updated = document.getElementById("pubUpdated");
       if (updated && data.updated) {
         const d = new Date(data.updated + "T00:00:00Z");
-        updated.textContent = "Synced from Google Scholar · " +
+        updated.textContent = "List synced from Google Scholar in " +
           d.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
       }
 
