@@ -126,8 +126,9 @@ main:focus { outline: none; }
 .pilot-stage .chapter-head { margin-bottom: 1.6rem; }
 .intro { color: var(--soft); font-size: 1.15rem; max-width: 30em; margin: 0; }
 .figures { display: flex; flex-wrap: wrap; gap: 1.5rem clamp(32px, 4vw, 56px); margin: 2.4rem 0 0; }
-.figures div { display: flex; flex-direction: column-reverse; }
-.figures dt { color: var(--muted); font-size: .98rem; }
+.figures div { display: flex; flex-direction: column; }
+.figures dd { order: -1; }
+.figures dt { color: var(--muted); font-size: .98rem; line-height: 1.4; max-width: 15em; margin-top: .4rem; }
 .figures dd { margin: 0; font-size: clamp(3rem, 5.6vw, 5rem); font-weight: 800; line-height: 1; letter-spacing: -.045em; color: var(--blue); font-variant-numeric: tabular-nums; }
 .scenes { list-style: none; margin: 0; padding: 0; }
 .scene { min-height: 46vh; display: flex; flex-direction: column; justify-content: center; padding: 2rem 0; border-top: 1px solid var(--rule); }
