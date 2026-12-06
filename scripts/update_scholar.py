@@ -101,7 +101,11 @@ def main() -> int:
     else:
         pages, start = [], 0
         while True:
-            page = fetch(start)
+            try:
+                page = fetch(start)
+            except OSError as exc:  # HTTPError (403/429), timeouts, DNS failures
+                print(f"Could not reach Google Scholar ({exc}). Keeping existing data.")
+                return 2
             if blocked(page):
                 print("Google Scholar blocked the request (captcha). Keeping existing data.")
                 return 2
